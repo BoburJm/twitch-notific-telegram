@@ -20,13 +20,14 @@ class Config:
         """Validate that all required environment variables are set"""
         required_vars = [
             'telegram_bot_token', 'telegram_channel_id', 'telegram_chat_id',
-            'twitch_client_id', 'twitch_client_secret', 'twitch_streamer_login'
+            'twitch_streamer_login'
         ]
         
         missing_vars = [var for var in required_vars if not getattr(self, var)]
         
         if missing_vars:
-            raise ValueError(f"Missing required environment variables: {', '.join(missing_vars.upper())}")
+            missing_upper = [var.upper() for var in missing_vars]
+            raise ValueError(f"Missing required environment variables: {', '.join(missing_upper)}")
 
 # Global config instance
 config = Config()

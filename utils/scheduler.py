@@ -1,4 +1,6 @@
 import asyncio
+import os
+import httpx
 from aiogram import Bot
 from twitch.scraper import twitch_scraper
 from twitch.state import stream_state
@@ -14,6 +16,17 @@ class StreamScheduler:
         self.check_interval = check_interval
         self.is_running = False
     
+    async def keep_alive(self):
+        """Ping self to prevent Render from sleeping"""
+        render_url = os.getenv('RENDER_EXTERNAL_URL')
+        if render_url:
+            try:
+                async with httpx.AsyncClient() as client:
+                    await client.get(render_url, timeout=10)
+                print("💓 Keep-alive ping sent")
+            except Exception as e:
+                print(f"⚠️ Keep-alive failed: {e}")
+
     async def check_stream_status(self):
         """Check if streamer is live and send notification if needed"""
         try:
@@ -28,6 +41,9 @@ class StreamScheduler:
                 print(f"✅ {config.twitch_streamer_login} is still live (no notification needed)")
             else:
                 print(f"⚫ {config.twitch_streamer_login} is offline")
+            
+            # Keep alive ping every check
+            await self.keep_alive()
                 
         except Exception as e:
             print(f"❌ Error during stream check: {e}")
